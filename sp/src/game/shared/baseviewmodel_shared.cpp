@@ -418,6 +418,8 @@ void CBaseViewModel::SendViewModelMatchingSequence( int sequence )
 
 #if defined( CLIENT_DLL )
 #include "ivieweffects.h"
+extern float	g_verticalBob;
+
 #endif
 
 void CBaseViewModel::CalcViewModelView( CBasePlayer *owner, const Vector& eyePosition, const QAngle& eyeAngles )
@@ -450,7 +452,7 @@ void CBaseViewModel::CalcViewModelView( CBasePlayer *owner, const Vector& eyePos
 	if ( !prediction->InPrediction() )
 	{
 		// Add lag
-		CalcViewModelLag( vmorigin, vmangles, vmangoriginal );
+		// CalcViewModelLag( vmorigin, vmangles, vmangoriginal );
 
 		// Let the viewmodel shake at about 10% of the amplitude of the player's view
 		vieweffects->ApplyShake( vmorigin, vmangles, 0.1 );	
@@ -530,23 +532,6 @@ void CBaseViewModel::CalcViewModelLag( Vector& origin, QAngle& angles, QAngle& o
 		VectorSubtract( forward, m_vecLastFacing, vDifference );
 
 		float flSpeed = 5.0f;
-
-#ifdef MAPBASE
-		CBaseCombatWeapon *pWeapon = m_hWeapon.Get();
-		if (pWeapon)
-		{
-			const FileWeaponInfo_t *pInfo = &pWeapon->GetWpnData();
-			if (pInfo->m_flSwayScale != 1.0f)
-			{
-				vDifference *= pInfo->m_flSwayScale;
-				pInfo->m_flSwayScale != 0.0f ? flSpeed /= pInfo->m_flSwayScale : flSpeed = 0.0f;
-			}
-			if (pInfo->m_flSwaySpeedScale != 1.0f)
-			{
-				flSpeed *= pInfo->m_flSwaySpeedScale;
-			}
-		}
-#endif
 
 		// If we start to lag too far behind, we'll increase the "catch up" speed.  Solves the problem with fast cl_yawspeed, m_yaw or joysticks
 		//  rotating quickly.  The old code would slam lastfacing with origin causing the viewmodel to pop to a new position
